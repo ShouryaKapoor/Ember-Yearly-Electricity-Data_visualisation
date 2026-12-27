@@ -54,10 +54,6 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
   const svg = d3.select(el).append('svg').attr('width', width).attr('height', height);
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-  // Year watermark sits in the empty bottom-left corner (low clean share + low intensity can't happen).
-  const watermark = g.append('text').attr('class', 'year-watermark')
-    .attr('x', 10).attr('y', h - 12).style('font-size', `${Math.round(h * 0.17)}px`);
-
   // Grid + axes
   g.append('g').attr('class', 'grid').call(d3.axisLeft(y).tickSize(-w).tickFormat(''));
   g.append('g').attr('class', 'grid').attr('transform', `translate(0,${h})`)
@@ -68,10 +64,10 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
 
   g.append('text').attr('class', 'axis-label').attr('x', w / 2).attr('y', h + 36)
     .attr('text-anchor', 'middle')
-    .text('Clean share of generation (renewables + nuclear) → cleaner');
+    .text('Clean share of generation (%)');
   g.append('text').attr('class', 'axis-label')
     .attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -44).attr('text-anchor', 'middle')
-    .text('Carbon intensity (gCO₂e per kWh) → dirtier');
+    .text('Carbon intensity (gCO₂e/kWh)');
 
   const trailG = g.append('g').attr('class', 'trail');
   const dotsG = g.append('g').attr('class', 'dots');
@@ -82,7 +78,6 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
   buildLegend();
 
   function update(state, duration = 0) {
-    watermark.text(state.year);
     const t = svg.transition('year').duration(duration).ease(d3.easeLinear);
     // Dot radius; the selected country gets a minimum size so small ones (e.g. Ireland) stand out.
     const dotR = d => (d.country === state.selected
@@ -180,7 +175,7 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
       .style('top', `${margin.top + 8}px`).style('right', `${margin.right + 8}px`);
 
     const head = box.append('div').attr('class', 'legend-title');
-    head.append('span').text('Region · click to filter');
+    head.append('span').text('Region (click to filter)');
     head.append('button').attr('class', 'link-btn').text('show all').on('click', onAllRegions);
 
     regionButtons = box.append('div').attr('class', 'region-list')
@@ -207,7 +202,7 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
       .text(v => d3.format(',')(v));
 
     box.append('div').attr('class', 'legend-note')
-      .html('Faded: small systems (&lt;1 TWh)<br>Dashed + faded: no newer data (last year shown)');
+      .html('Faded: small systems (&lt;1 TWh)<br>Dashed: no data for this year');
   }
 
   function syncLegend(state) {

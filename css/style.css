@@ -25,7 +25,7 @@ body {
 }
 
 /* ---------- header + controls ---------- */
-header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+header h1 { margin: 0; font-size: 20px; font-weight: 600; }
 .subtitle { margin: 2px 0 0; color: var(--muted); }
 
 .controls {
@@ -82,8 +82,6 @@ footer { font-size: 11px; color: var(--muted); }
 }
 
 /* ---------- View A: scatter ---------- */
-.year-watermark { fill: #eef0f2; font-weight: 800; pointer-events: none; }
-
 .dots circle { stroke: #fff; stroke-width: 0.6; cursor: pointer; }
 .dots circle.stale { stroke: #555; stroke-dasharray: 2 2; }
 .dots circle.selected { stroke: #111; stroke-width: 2.2; stroke-dasharray: none; }
@@ -142,7 +140,7 @@ footer { font-size: 11px; color: var(--muted); }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
 .stat { border-left: 3px solid var(--faint); padding-left: 7px; }
-.stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.stat-label { font-size: 11px; color: var(--muted); }
 .stat-value { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat-delta { font-size: 11px; color: var(--muted); }
 .empty { color: var(--muted); grid-column: 1 / -1; }
@@ -156,17 +154,13 @@ footer { font-size: 11px; color: var(--muted); }
 .layer { stroke: #fff; stroke-width: 0.4; }
 .envelope { fill: none; stroke: #1f2328; stroke-width: 1.2; }
 .zero { stroke: #1f2328; stroke-width: 1.5; }
-.group-tag { font-size: 11px; font-weight: 700; fill: var(--muted); letter-spacing: 0.05em; pointer-events: none; }
+.group-tag { font-size: 11px; fill: var(--muted); pointer-events: none; }
 .year-marker line { stroke: #111; stroke-width: 1.5; }
 .year-marker text { font-size: 11px; font-weight: 700; }
 .hover-line { stroke: #111; stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
 .overlay { fill: transparent; cursor: crosshair; }
 
-.howto {
-  font-size: 12px; color: var(--muted);
-  background: #f7f8f9; border-radius: 6px; padding: 7px 10px;
-}
-.howto b { color: var(--ink); }
+.howto { font-size: 12px; color: var(--muted); }
 
 /* ---------- tooltip ---------- */
 .tooltip {

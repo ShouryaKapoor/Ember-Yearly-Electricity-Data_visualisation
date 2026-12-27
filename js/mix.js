@@ -29,8 +29,8 @@ export function createMix(chartEl, summaryEl, model, { onYear }) {
   g.append('text').attr('class', 'axis-label')
     .attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -40).attr('text-anchor', 'middle')
     .text('Generation (TWh)');
-  const cleanTag = g.append('text').attr('class', 'group-tag').attr('x', 6).text('▲ CLEAN');
-  const fossilTag = g.append('text').attr('class', 'group-tag').attr('x', 6).text('▼ FOSSIL');
+  const cleanTag = g.append('text').attr('class', 'group-tag').attr('x', 6).text('Clean');
+  const fossilTag = g.append('text').attr('class', 'group-tag').attr('x', 6).text('Fossil');
 
   const marker = g.append('g').attr('class', 'year-marker');
   marker.append('line').attr('y1', 0).attr('y2', h);
