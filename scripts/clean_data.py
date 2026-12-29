@@ -54,7 +54,7 @@ def build_wide(df: pd.DataFrame) -> pd.DataFrame:
 
     # All countries are kept. These flags let the viz de-emphasise rather than drop:
     # small_system: peak generation < 1 TWh (per country, so it doesn't flicker during animation)
-    # last_year:    final year with data (15 countries end in 2023) so the viz can fade them out
+    # last_year:    final year with data (15 countries have no 2024 data: 14 end in 2023, Ukraine in 2022)
     wide["small_system"] = wide.groupby("country")["total_twh"].transform("max") < 1.0
     wide["last_year"] = wide.groupby("country")["year"].transform("max")
     return wide
