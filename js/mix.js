@@ -1,7 +1,5 @@
-// View B – generation mix of the selected country, 2000–2024, in TWh.
-// Diverging stacked area: clean sources stack UP from zero, fossil sources stack DOWN.
-// Both totals then share a fixed baseline, so "clean growing" and "fossil shrinking"
-// can each be read on their own (in a normal stack the clean layers ride on the fossil ones).
+// View B: generation mix of the selected country (TWh).
+// Clean sources stack up from zero and fossil sources stack down, so both share one baseline.
 import {
   YEAR_MIN, YEAR_MAX, REGION_COLORS, CLEAN_SOURCES, FOSSIL_SOURCES,
   cleanTWh, fossilTWh, pointAt,
@@ -72,7 +70,6 @@ export function createMix(chartEl, summaryEl, model, { onYear }) {
       .attr('fill', d => colorOf.get(d.s.key))
       .attr('d', d => d.gen(d.s));
 
-    // Envelope lines: total clean (top edge), total fossil (bottom edge), zero baseline.
     const line = f => d3.line().x(r => x(r.year)).y(r => y(f(r)))(rows);
     linesG.selectAll('path.envelope')
       .data([line(cleanTWh), line(r => -fossilTWh(r))])
@@ -92,7 +89,7 @@ export function createMix(chartEl, summaryEl, model, { onYear }) {
     renderSummary(summaryEl, country, state.year);
   }
 
-  // Hover = per-source breakdown for that year; click or drag = move the shared year.
+  // Hover shows the breakdown; click or drag sets the year.
   const overlay = g.append('rect').attr('class', 'overlay').attr('width', w).attr('height', h);
   const yearAt = event => Math.round(x.invert(d3.pointer(event, overlay.node())[0]));
   overlay
@@ -128,7 +125,7 @@ function breakdownHtml(c, row) {
     <div class="tt-hint">Click to jump to ${row.year}</div>`;
 }
 
-// Text summary of the change from the country's first year to the slider year.
+// Change from the country's first year to the slider year.
 function renderSummary(el, c, year) {
   if (!c) { el.innerHTML = ''; return; }
   const base = c.rows[0];

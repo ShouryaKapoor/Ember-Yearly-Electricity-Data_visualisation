@@ -1,40 +1,19 @@
-// View A – animated scatter: x = clean share, y = carbon intensity, area = generation, colour = region.
+// View A: animated scatter (x = clean share, y = carbon intensity, size = generation, colour = region).
 import { REGION_COLORS, pointAt } from './data.js';
 import { showTooltip, moveTooltip, hideTooltip } from './tooltip.js';
 
-const MIN_R = 2;            // px – keeps the tiniest systems visible and hoverable
-const SELECTED_MIN_R = 5;   // px – the selected country is never drawn smaller than this
-const HIDDEN_BELOW = 0.1;   // dots drawn fainter than this ignore the mouse
+const MIN_R = 2;            // px, keeps the smallest systems visible
+const SELECTED_MIN_R = 5;   // px
+const HIDDEN_BELOW = 0.1;   // dots fainter than this ignore the mouse
 
-// Opacity levels used by dotOpacity()
-const OPACITY = {
-  normal: 0.8,   // slightly see-through so overlapping dots stay visible
-  small: 0.35,   // small systems (peak < 1 TWh): de-emphasised, not dropped
-  stale: 0.45,   // no data this year (series ended, e.g. 2023): showing its last year
-  ghost: 0.06,   // region switched off in the legend: faint context only
-};
+const OPACITY = { normal: 0.8, small: 0.35, stale: 0.45, ghost: 0.06 };
 
-/**
- * How strongly to draw one country's dot. This is where de-emphasis and filtering happen.
- *
- * @param {object} d      point for the current year:
- *                        d.country, d.region, d.small (peak < 1 TWh), d.stale (no data this year,
- *                        showing its last year), plus d.clean, d.intensity, d.total
- * @param {object} state  state.selected (country name), state.regions (Set of visible regions),
- *                        state.hideSmall (checkbox)
- * @returns {number}      opacity 0–1. 0 hides the dot (it also stops receiving clicks/hover).
- */
+// Rules are checked in order, so earlier rules win.
 export function dotOpacity(d, state) {
-  // Rules are checked in order, so earlier rules win.
-  // 1. The selected country always stays fully visible (its trail and mix are on screen).
   if (d.country === state.selected) return 1;
-  // 2. Region switched off: a faint ghost keeps the global pattern as context.
   if (!state.regions.has(d.region)) return OPACITY.ghost;
-  // 3. "Hide small systems" ticked: remove them completely.
   if (d.small && state.hideSmall) return 0;
-  // 4. Otherwise small systems are faded, normal countries are near-solid…
   let opacity = d.small ? OPACITY.small : OPACITY.normal;
-  // 5. …and a country with no data this year is faded too (never brighter than it was).
   if (d.stale) opacity = Math.min(opacity, OPACITY.stale);
   return opacity;
 }
@@ -54,7 +33,6 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
   const svg = d3.select(el).append('svg').attr('width', width).attr('height', height);
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-  // Grid + axes
   g.append('g').attr('class', 'grid').call(d3.axisLeft(y).tickSize(-w).tickFormat(''));
   g.append('g').attr('class', 'grid').attr('transform', `translate(0,${h})`)
     .call(d3.axisBottom(x).tickSize(-h).tickFormat(''));
@@ -73,13 +51,12 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
   const dotsG = g.append('g').attr('class', 'dots');
   const labelG = g.append('g').attr('class', 'labels');
 
-  let regionButtons;        // set by buildLegend()
+  let regionButtons;
   let lastSelected = null;
   buildLegend();
 
   function update(state, duration = 0) {
     const t = svg.transition('year').duration(duration).ease(d3.easeLinear);
-    // Dot radius; the selected country gets a minimum size so small ones (e.g. Ireland) stand out.
     const dotR = d => (d.country === state.selected
       ? Math.max(SELECTED_MIN_R, radius(d.total))
       : radius(d.total));
@@ -121,8 +98,7 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
     lastSelected = state.selected;
   }
 
-  // Path of the selected country through all its years. The faint dashed line shows the
-  // whole journey; the solid line grows (via stroke-dashoffset) in step with the moving dot.
+  // Dashed line = whole path; solid line grows with the dot (via stroke-dashoffset).
   function drawTrail(state, t) {
     const c = model.byName.get(state.selected);
     if (!c) { trailG.selectAll('*').remove(); return; }
@@ -185,7 +161,7 @@ export function createScatter(el, model, { onSelect, onToggleRegion, onAllRegion
     regionButtons.append('span').attr('class', 'swatch').style('background', r => REGION_COLORS.get(r));
     regionButtons.append('span').text(r => r);
 
-    // Size legend: nested circles using the same scale as the dots.
+    // Size legend, same scale as the dots
     box.append('div').attr('class', 'legend-title').text('Total generation (TWh)');
     const vals = [10000, 1000, 100];
     const rMax = radius(vals[0]);

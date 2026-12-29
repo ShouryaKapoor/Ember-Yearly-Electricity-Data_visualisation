@@ -1,10 +1,10 @@
-// Shared constants, data loading and small helpers used by both views.
+// Shared constants, data loading and helpers.
 
 export const YEAR_MIN = 2000;
 export const YEAR_MAX = 2024;
 export const DATA_URL = 'data_cleaned/electricity_clean.csv';
 
-// View A colour = Ember region. Okabe-Ito (colour-blind safe); none of these are used in View B.
+// View A colours (Okabe-Ito, colour-blind safe)
 export const REGION_COLORS = new Map([
   ['Africa', '#E69F00'],
   ['Asia', '#D55E00'],
@@ -15,8 +15,7 @@ export const REGION_COLORS = new Map([
   ['Oceania', '#4D4D4D'],
 ]);
 
-// View B colour = source. Cool = clean, warm/earthy = fossil.
-// Listed in stacking order, from the zero line outwards.
+// View B colours, in stacking order from the zero line outwards
 export const CLEAN_SOURCES = [
   { key: 'nuclear', label: 'Nuclear', color: '#7B6FB0' },
   { key: 'hydro', label: 'Hydro', color: '#2B5C8A' },
@@ -51,9 +50,8 @@ function parseRow(r) {
   return row;
 }
 
-// One entry per country: { name, region, small, first, last, rows[], byYear Map }
 function buildModel(rows) {
-  // 2 rows (Martinique 2000-01) have zero generation -> no clean share; skip them.
+  // Martinique 2000-01 has zero generation, so no clean share: skip.
   rows = rows.filter(r => r.clean !== null && r.intensity !== null);
 
   const countries = Array.from(d3.group(rows, d => d.country), ([name, rs]) => {
@@ -83,9 +81,7 @@ export async function loadData() {
   return buildModel(rows);
 }
 
-// A country's data point for `year`.
-//  - before its first year -> null (not drawn)
-//  - after its last year   -> its last point, flagged stale (faded, not removed)
+// null before the first year; after the last year, the last point marked stale.
 export function pointAt(c, year) {
   if (year < c.first) return null;
   const stale = year > c.last;

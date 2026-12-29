@@ -1,17 +1,15 @@
-// Loads the data, owns the shared state and keeps both views linked.
-// Views never change state themselves: they call the handlers below, which update
-// `state` and then redraw both views.
+// Loads the data, holds the shared state and keeps both views linked.
 import { loadData, YEAR_MIN, YEAR_MAX, CLEAN_SOURCES, FOSSIL_SOURCES } from './data.js';
 import { createScatter } from './scatter.js';
 import { createMix } from './mix.js';
 
-const PLAY_STEP_MS = 700;   // time per year while playing
-const SCRUB_MS = 200;       // transition while dragging the slider
+const PLAY_STEP_MS = 700;
+const SCRUB_MS = 200;
 
 const state = {
   year: YEAR_MAX,
   selected: 'Ireland',
-  regions: new Set(),       // visible regions (all, once data is loaded)
+  regions: new Set(),
   hideSmall: false,
 };
 
@@ -24,7 +22,6 @@ const playBtn = $('#play-btn');
 const search = $('#country-search');
 const smallToggle = $('#small-toggle');
 
-// ---------- state changes ----------
 function render(duration = 0) {
   slider.value = state.year;
   yearLabel.textContent = state.year;
@@ -56,13 +53,11 @@ const handlers = {
   onAllRegions: () => { state.regions = new Set(model.regions); render(300); },
 };
 
-// ---------- animation ----------
 function play() {
   if (state.year >= YEAR_MAX) setYear(YEAR_MIN, 0);
   playBtn.textContent = '❚❚ Pause';
   playBtn.classList.add('playing');
-  // setInterval rather than d3.interval: d3.interval "catches up" missed ticks, so after
-  // returning from a background tab the animation would race through several years.
+  // Not d3.interval: it catches up missed ticks after a background tab and skips years.
   timer = setInterval(() => {
     if (state.year >= YEAR_MAX) { stop(); return; }
     setYear(state.year + 1, PLAY_STEP_MS);
@@ -76,7 +71,6 @@ function stop() {
   playBtn.classList.remove('playing');
 }
 
-// ---------- controls ----------
 function wireControls() {
   slider.min = YEAR_MIN;
   slider.max = YEAR_MAX;
@@ -85,7 +79,6 @@ function wireControls() {
 
   smallToggle.addEventListener('change', () => { state.hideSmall = smallToggle.checked; render(300); });
 
-  // Country search: datalist suggestions; select on exact (case-insensitive) match.
   d3.select('#country-list').selectAll('option').data(model.countries).join('option')
     .attr('value', c => c.name);
   const byLower = new Map(model.countries.map(c => [c.name.toLowerCase(), c.name]));
@@ -97,12 +90,11 @@ function wireControls() {
   search.addEventListener('change', trySelect);
   search.addEventListener('input', e => {
     search.classList.remove('invalid');
-    // Picking from the datalist selects immediately; ordinary typing waits for Enter
-    // (otherwise typing "Niger" would select Niger before you reach "Nigeria").
+    // Typing waits for Enter
     if (e.inputType === 'insertReplacementText' || !e.inputType) trySelect();
   });
 
-  // Keyboard: space = play/pause, arrows = step a year (when not typing in the search box)
+  // Space = play/pause, arrows = step year
   window.addEventListener('keydown', e => {
     if (e.target === search) return;
     if (e.code === 'Space') { e.preventDefault(); timer ? stop() : play(); }
@@ -120,7 +112,7 @@ function buildSourceLegend() {
   group('#legend-fossil', FOSSIL_SOURCES);
 }
 
-// Views size themselves from their containers, so rebuild them on resize.
+// Rebuilt on resize because views size themselves from their containers.
 function buildViews() {
   scatter = createScatter($('#scatter'), model, handlers);
   mix = createMix($('#mix-chart'), $('#mix-summary'), model, handlers);

@@ -7,7 +7,6 @@ OUT = ROOT / "data_cleaned" / "electricity_clean.csv"
 
 YEAR_MIN, YEAR_MAX = 2000, 2024   # 2000 = first year most countries have; 2025 only covers ~95 countries
 
-# Individual (non-aggregate) generation sources, renamed to short column names for D3
 SOURCES = {
     "Coal": "coal", "Gas": "gas", "Other fossil": "other_fossil",
     "Nuclear": "nuclear", "Hydro": "hydro", "Wind": "wind", "Solar": "solar",
@@ -25,12 +24,12 @@ def load() -> pd.DataFrame:
 def build_wide(df: pd.DataFrame) -> pd.DataFrame:
     keys = ["Area", "Year"]
 
-    # 1. Generation (TWh) per source -> one column per source
+    # Generation per source, one column each
     gen = (df[df["Electricity source"].isin(SOURCES)]
            .pivot_table(index=keys, columns="Electricity source", values="Generation (TWh)", aggfunc="first")
            .rename(columns=SOURCES).fillna(0.0))
 
-    # 2. Totals and headline metrics from the aggregate rows
+    # Totals and shares from Ember's aggregate rows
     agg = df[df["Is aggregated source"]].set_index(keys + ["Electricity source"])
     def pick(source, col, name):
         return agg.xs(source, level="Electricity source")[col].rename(name)
@@ -45,16 +44,15 @@ def build_wide(df: pd.DataFrame) -> pd.DataFrame:
         pick("Fossil", "Share of generation (%)", "fossil_share"),
     ], axis=1)
 
-    # 3. Static country attributes (one row per country)
+    # Country attributes
     meta = df.drop_duplicates("Area").set_index("Area")[META[1:]]
     meta.columns = ["iso3", "continent", "region", "eu", "oecd", "g20"]
 
     wide = gen.join(totals, how="inner").reset_index().join(meta, on="Area")
     wide = wide.rename(columns={"Area": "country", "Year": "year"})
 
-    # All countries are kept. These flags let the viz de-emphasise rather than drop:
-    # small_system: peak generation < 1 TWh (per country, so it doesn't flicker during animation)
-    # last_year:    final year with data (15 countries have no 2024 data: 14 end in 2023, Ukraine in 2022)
+    # Flags so the viz can fade countries instead of dropping them.
+    # small_system uses the peak, so it doesn't flicker during the animation.
     wide["small_system"] = wide.groupby("country")["total_twh"].transform("max") < 1.0
     wide["last_year"] = wide.groupby("country")["year"].transform("max")
     return wide
